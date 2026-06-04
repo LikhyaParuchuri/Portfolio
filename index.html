@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Likhya Paruchuri - AI Security Researcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --accent: #00d4ff;
+    --accent2: #7928ca;
+    --accent3: #00ff88;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(0,212,255,0.15);
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Noise overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 4rem;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    opacity: 0.9;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 4rem;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: '> ';
+    opacity: 0.5;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -2px;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 span {
+    display: block;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--muted);
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-desc {
+    max-width: 600px;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #94a3b8;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.9rem 2rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    color: var(--accent);
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: translateY(-2px);
+  }
+
+  /* STATUS BADGE */
+  .status-badge {
+    position: absolute;
+    bottom: 3rem;
+    right: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.4s forwards;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::before { content: '//'; opacity: 0.4; }
+  .section-label::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 60px;
+    background: var(--accent);
+    opacity: 0.3;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.1;
+    margin-bottom: 3rem;
+    letter-spacing: -1px;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: #94a3b8;
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+  }
+
+  .about-text strong { color: var(--accent); font-weight: 500; }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+
+  .stat-card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-3px);
+  }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    group: true;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.03), rgba(121,40,202,0.03));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .project-card:hover {
+    border-color: rgba(0,212,255,0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), var(--glow);
+  }
+
+  .project-card:hover::after { opacity: 1; }
+
+  .project-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .project-tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+
+  .featured .project-tag { color: var(--accent); }
+  .featured .project-tag::before { background: var(--accent); }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .project-award {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: #f59e0b;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .project-desc {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .project-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .metric {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    letter-spacing: 1px;
+    background: rgba(0,212,255,0.03);
+  }
+
+  .metric.green {
+    border-color: rgba(0,255,136,0.2);
+    color: var(--accent3);
+    background: rgba(0,255,136,0.03);
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tech-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--bg2); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-category {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    transition: border-color 0.3s;
+  }
+
+  .skill-category:hover { border-color: rgba(0,212,255,0.3); }
+
+  .skill-cat-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .skill-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .skill-item.known {
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+  }
+
+  .skill-item.learning {
+    background: rgba(249,115,22,0.07);
+    border: 1px solid rgba(249,115,22,0.2);
+    color: #f97316;
+  }
+
+  .skill-item.planned {
+    background: rgba(100,116,139,0.07);
+    border: 1px solid rgba(100,116,139,0.15);
+    color: var(--muted);
+  }
+
+  .skill-item:hover { transform: scale(1.05); }
+
+  .skill-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+  }
+
+  /* CERTIFICATIONS */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .cert-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.3s;
+  }
+
+  .cert-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateX(5px);
+  }
+
+  .cert-icon {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--accent);
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .cert-icon.done { color: var(--accent3); }
+  .cert-icon.progress { color: #f97316; }
+
+  .cert-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .cert-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .cert-status {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .cert-status.done {
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--accent3);
+  }
+
+  .cert-status.progress {
+    background: rgba(249,115,22,0.1);
+    border: 1px solid rgba(249,115,22,0.2);
+    color: #f97316;
+  }
+
+  /* EXPERIENCE TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+    opacity: 0.3;
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 3rem;
+    padding-left: 2rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 0.4rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(0,212,255,0.5);
+  }
+
+  .timeline-date {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-org {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 0.8rem;
+  }
+
+  .timeline-desc {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .contact-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .contact-text p {
+    color: #64748b;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: all 0.3s;
+    color: var(--text);
+  }
+
+  .contact-link:hover {
+    border-color: var(--accent);
+    transform: translateX(8px);
+    background: rgba(0,212,255,0.03);
+  }
+
+  .contact-link-icon {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    min-width: 1.5rem;
+  }
+
+  .contact-link-text {
+    flex: 1;
+  }
+
+  .contact-link-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .contact-link-value {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .contact-link-arrow {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  .contact-link:hover .contact-link-arrow { color: var(--accent); }
+
+  /* OPT BADGE */
+  .opt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.5rem 1rem;
+    background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--accent3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* GOALS AND CAREER PATH */
+  .goals-section { background: var(--bg); }
+
+  .goals-intro {
+    max-width: 700px;
+    color: #94a3b8;
+    line-height: 1.9;
+    font-size: 1rem;
+    margin-bottom: 4rem;
+  }
+
+  .goals-intro strong { color: var(--accent); font-weight: 500; }
+
+  .goals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 5rem;
+  }
+
+  .goal-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .goal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .goal-card.long-term::before {
+    background: linear-gradient(90deg, var(--accent2), var(--accent3));
+  }
+
+  .goal-card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .goal-type {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+
+  .goal-card.long-term .goal-type { color: var(--accent3); }
+
+  .goal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .goal-desc {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .goal-targets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .goal-target {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .goal-target::before {
+    content: '▸';
+    color: var(--accent);
+    font-size: 0.5rem;
+  }
+
+  .goal-card.long-term .goal-target::before { color: var(--accent3); }
+
+  @media (max-width: 768px) {
+    .goals-grid { grid-template-columns: 1fr; }
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 4rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* TERMINAL TYPING */
+  .terminal-line {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 2px solid var(--accent3);
+    animation: typing 3s steps(40) 1.5s forwards, blink 0.8s infinite;
+    width: 0;
+  }
+
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes blink {
+    0%, 50% { border-color: var(--accent3); }
+    51%, 100% { border-color: transparent; }
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 4rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero, section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 3rem; }
+    .scroll-hint, .status-badge { display: none; }
+    .divider { margin: 0 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LIKHYA.SEC</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#goals">Goals</a></li>
+    <li><a href="#labs">Labs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-tag">AI Security Researcher · SOC Analyst · MS Computer Science</div>
+  <h1>
+    Lakshmi Sahithi<br>
+    <span>Likhya</span><br>
+    Paruchuri
+  </h1>
+  <p class="hero-sub">Securing AI Systems at the Edge of What's Possible</p>
+  <p class="hero-desc">
+    Graduate researcher at Texas A&M University - Corpus Christi, specializing in 
+    AI security architecture, threat detection, and defensive security operations. 
+    Built enterprise-grade security systems achieving <strong style="color:var(--accent3)">zero unauthorized data disclosures</strong>. 
+    Targeting SOC Analyst and Security Engineer roles across the US.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">↓ View Projects</a>
+    <a href="#contact" class="btn btn-secondary">Get in Touch →</a>
+  </div>
+
+  <div class="terminal-line">$ initialized: AI_Security_Portfolio_v2026.sh --status=active</div>
+
+  <div class="scroll-hint">Scroll to explore</div>
+  <div class="status-badge">
+    <span class="status-dot"></span>
+    OPT AVAILABLE - JULY 9, 2026
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About</div>
+  <div class="section-title reveal">Who I Am</div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        I'm a <strong>cybersecurity-focused Computer Science graduate student</strong> at Texas A&M 
+        University - Corpus Christi, graduating May 2026. My work sits at a rare intersection - 
+        <strong>AI systems security and defensive security operations</strong>.
+      </p>
+      <p>
+        Most security professionals understand how to defend traditional systems. I also understand 
+        how to secure the new class of threats - <strong>LLMs, RAG pipelines, agentic AI frameworks</strong>. 
+        I've built and stress-tested these systems. I know where they break.
+      </p>
+      <p>
+        My hands-on background spans <strong>computer forensics investigations, network packet analysis, 
+        adversarial attack research, and Python security automation</strong> - built through real lab 
+        work, not just coursework.
+      </p>
+      <p>
+        I'm authorized to work in the US on <strong>OPT starting July 9, 2026</strong>. 
+        Open to any location across all 50 states.
+      </p>
+      <div style="margin-top: 1.5rem;">
+        <span class="opt-badge">
+          <span style="background:var(--accent3);width:6px;height:6px;border-radius:50%;display:inline-block;"></span>
+          OPT Eligible · July 9, 2026 · All 50 States
+        </span>
+      </div>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-card">
+        <div class="stat-number">0%</div>
+        <div class="stat-label">Policy Violations Achieved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">92%</div>
+        <div class="stat-label">Groundedness Accuracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">63%</div>
+        <div class="stat-label">Incident Reduction vs Baseline</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">4+</div>
+        <div class="stat-label">Security Certifications</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">1st</div>
+        <div class="stat-label">Distinguished Project Award</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">2026</div>
+        <div class="stat-label">MS Computer Science</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Projects</div>
+  <div class="section-title reveal">What I've Built</div>
+  <div class="projects-grid">
+
+    <!-- RetrievAI -->
+    <div class="project-card featured reveal">
+      <div class="project-tag">Featured · AI Security</div>
+      <div class="project-title">RetrievAI - Agentic Security System</div>
+      <div class="project-award">🏆 Distinguished Project Award · TAMU-CC · Dec 2024</div>
+      <p class="project-desc">
+        Identified a zero-day class of vulnerability in production RAG systems - no existing 
+        framework enforced access control at the document retrieval layer. Proposed and implemented 
+        a dual-layer RBAC architecture using agentic AI, achieving complete elimination of 
+        unauthorized data disclosures across all test scenarios.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">0% Policy Violations</span>
+        <span class="metric green">0 Data Disclosures</span>
+        <span class="metric">92% Groundedness</span>
+        <span class="metric">95% Citation Accuracy</span>
+        <span class="metric green">63% Incident Reduction</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Python</span>
+        <span class="tech-pill">FastAPI</span>
+        <span class="tech-pill">Agentic AI</span>
+        <span class="tech-pill">RBAC</span>
+        <span class="tech-pill">RAG Security</span>
+        <span class="tech-pill">LLM Security</span>
+      </div>
+    </div>
+
+    <!-- Capstone -->
+    <div class="project-card reveal">
+      <div class="project-tag">Active · AI Security Research</div>
+      <div class="project-title">Adversarial Attack Detection & Defense</div>
+      <p class="project-desc">
+        Security research lead on a capstone system demonstrating adversarial patch attacks 
+        against YOLOv8 face detection, with GAN-based countermeasures using GFPGAN. 
+        Evaluating attack success rates across 1,000 LFW dataset images to generate 
+        quantifiable security metrics for threat detection pipeline.
+      </p>
+      <div class="project-metrics">
+        <span class="metric">YOLOv8 Evasion Testing</span>
+        <span class="metric green">GAN Defense Layer</span>
+        <span class="metric">1,000 Image Evaluation</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">YOLOv8</span>
+        <span class="tech-pill">GFPGAN</span>
+        <span class="tech-pill">Python</span>
+        <span class="tech-pill">Google Colab GPU</span>
+        <span class="tech-pill">Adversarial ML</span>
+      </div>
+    </div>
+
+    <!-- Network -->
+    <div class="project-card reveal">
+      <div class="project-tag">Completed · Network Security</div>
+      <div class="project-title">Intelligent Network Failure Detection</div>
+      <p class="project-desc">
+        Independently rebuilt a team research concept as a Python implementation using Scapy, 
+        Nmap, and socket programming. Heartbeat-based failure detection triggers automated 
+        Dijkstra rerouting - achieving faster recovery than AODV and DSR baseline protocols.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">Automated Recovery</span>
+        <span class="metric">Beats AODV Baseline</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Python</span>
+        <span class="tech-pill">Scapy</span>
+        <span class="tech-pill">Nmap</span>
+        <span class="tech-pill">Socket Programming</span>
+        <span class="tech-pill">NS-3</span>
+      </div>
+    </div>
+
+    <!-- Log Analyzer -->
+    <div class="project-card reveal">
+      <div class="project-tag">In Progress · Security Automation</div>
+      <div class="project-title">Python Threat Detection & Log Analyzer</div>
+      <p class="project-desc">
+        Building an automated threat detection tool that parses Linux auth logs, 
+        identifies brute force attempts through IP-based failure thresholds, 
+        flags anomalous login activity, and generates automated CSV alert reports - 
+        simulating real SOC tier-1 triage workflow.
+      </p>
+      <div class="project-metrics">
+        <span class="metric">Brute Force Detection</span>
+        <span class="metric green">Automated Alerting</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Python</span>
+        <span class="tech-pill">Log Analysis</span>
+        <span class="tech-pill">Security Automation</span>
+        <span class="tech-pill">Threat Detection</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="section-label">Skills</div>
+  <div class="section-title reveal">Technical Arsenal</div>
+  <div class="skill-legend reveal">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:rgba(0,212,255,0.5);border:1px solid var(--accent);"></div>
+      Proficient
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:rgba(249,115,22,0.5);border:1px solid #f97316;"></div>
+      Learning
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:rgba(100,116,139,0.3);border:1px solid var(--muted);"></div>
+      Planned
+    </div>
+  </div>
+  <div class="skills-grid">
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">Network Analysis</div>
+      <div class="skill-items">
+        <span class="skill-item known">Wireshark</span>
+        <span class="skill-item known">Nmap</span>
+        <span class="skill-item known">NS-3</span>
+        <span class="skill-item known">Packet Capture</span>
+        <span class="skill-item known">MITM Analysis</span>
+        <span class="skill-item known">ARP Spoofing</span>
+        <span class="skill-item learning">Zeek</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">Security Operations</div>
+      <div class="skill-items">
+        <span class="skill-item known">Suricata</span>
+        <span class="skill-item known">Wazuh</span>
+        <span class="skill-item known">Google SecOps</span>
+        <span class="skill-item known">IDS/IPS</span>
+        <span class="skill-item known">Incident Response</span>
+        <span class="skill-item learning">Splunk</span>
+        <span class="skill-item learning">Microsoft Sentinel</span>
+        <span class="skill-item planned">Elastic SIEM</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">AI and ML Security</div>
+      <div class="skill-items">
+        <span class="skill-item known">Agentic AI Security</span>
+        <span class="skill-item known">LLM Security</span>
+        <span class="skill-item known">RAG Security</span>
+        <span class="skill-item known">RBAC Architecture</span>
+        <span class="skill-item known">YOLOv8</span>
+        <span class="skill-item known">GFPGAN</span>
+        <span class="skill-item known">Adversarial ML</span>
+        <span class="skill-item known">TensorFlow</span>
+        <span class="skill-item known">PyTorch</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">Forensics and Investigation</div>
+      <div class="skill-items">
+        <span class="skill-item known">Kali Linux</span>
+        <span class="skill-item known">Digital Forensics</span>
+        <span class="skill-item known">Disk Imaging</span>
+        <span class="skill-item known">Log Analysis</span>
+        <span class="skill-item known">Evidence Preservation</span>
+        <span class="skill-item learning">Volatility</span>
+        <span class="skill-item planned">TheHive</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">Programming and Automation</div>
+      <div class="skill-items">
+        <span class="skill-item known">Python</span>
+        <span class="skill-item known">FastAPI</span>
+        <span class="skill-item known">Bash</span>
+        <span class="skill-item known">SQL</span>
+        <span class="skill-item known">Security Scripting</span>
+        <span class="skill-item learning">SOAR Automation</span>
+        <span class="skill-item planned">Sigma Rules</span>
+        <span class="skill-item planned">YARA</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">Cloud and Threat Intel</div>
+      <div class="skill-items">
+        <span class="skill-item known">MITRE ATT&CK</span>
+        <span class="skill-item known">VirusTotal</span>
+        <span class="skill-item learning">AWS GuardDuty</span>
+        <span class="skill-item learning">AWS CloudTrail</span>
+        <span class="skill-item learning">AWS IAM</span>
+        <span class="skill-item planned">CrowdStrike Falcon</span>
+        <span class="skill-item planned">AlienVault OTX</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="section-label">Certifications</div>
+  <div class="section-title reveal">Credentials</div>
+  <div class="certs-grid">
+
+    <div class="cert-card reveal">
+      <div class="cert-icon done">✓</div>
+      <div class="cert-text">
+        <div class="cert-name">Google Cybersecurity Certificate</div>
+        <div class="cert-meta">GOOGLE · APRIL 2026</div>
+      </div>
+      <div class="cert-status done">COMPLETE</div>
+    </div>
+
+    <div class="cert-card reveal">
+      <div class="cert-icon done">✓</div>
+      <div class="cert-text">
+        <div class="cert-name">Google Network Security Certificate</div>
+        <div class="cert-meta">GOOGLE · MARCH 2026</div>
+      </div>
+      <div class="cert-status done">COMPLETE</div>
+    </div>
+
+    <div class="cert-card reveal">
+      <div class="cert-icon done">✓</div>
+      <div class="cert-text">
+        <div class="cert-name">Cisco Cybersecurity Essentials</div>
+        <div class="cert-meta">CISCO NETACAD · APRIL 2024</div>
+      </div>
+      <div class="cert-status done">COMPLETE</div>
+    </div>
+
+    <div class="cert-card reveal">
+      <div class="cert-icon progress">◉</div>
+      <div class="cert-text">
+        <div class="cert-name">ISC2 Certified in Cybersecurity (CC)</div>
+        <div class="cert-meta">ISC2 · 2026</div>
+      </div>
+      <div class="cert-status progress">IN PROGRESS</div>
+    </div>
+
+    <div class="cert-card reveal">
+      <div class="cert-icon progress">◉</div>
+      <div class="cert-text">
+        <div class="cert-name">Splunk Core User Training</div>
+        <div class="cert-meta">SPLUNK · 2026</div>
+      </div>
+      <div class="cert-status progress">IN PROGRESS</div>
+    </div>
+
+    <div class="cert-card reveal">
+      <div class="cert-icon" style="color:var(--muted);">○</div>
+      <div class="cert-text">
+        <div class="cert-name">CompTIA Security+</div>
+        <div class="cert-meta">COMPTIA · TARGET: POST-HIRE</div>
+      </div>
+      <div class="cert-status" style="background:rgba(100,116,139,0.1);border:1px solid rgba(100,116,139,0.2);color:var(--muted);">PLANNED</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE TIMELINE -->
+<section id="experience">
+  <div class="section-label">Experience</div>
+  <div class="section-title reveal">Background</div>
+  <div class="timeline">
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">AUG 2024 - PRESENT</div>
+      <div class="timeline-title">MS Computer Science</div>
+      <div class="timeline-org">TEXAS A&M UNIVERSITY - CORPUS CHRISTI</div>
+      <div class="timeline-desc">
+        Specializing in cybersecurity, AI security, and network security. 
+        Distinguished Project Award recipient. Teaching Assistant for Machine Learning, 
+        Data Mining, and Web Technologies.
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">AUG - DEC 2025</div>
+      <div class="timeline-title">Security Lead - RetrievAI Project</div>
+      <div class="timeline-org">TAMU-CC · DISTINGUISHED PROJECT AWARD</div>
+      <div class="timeline-desc">
+        Proposed and implemented dual-RBAC security architecture for enterprise AI system. 
+        Achieved zero unauthorized data disclosures and zero policy violations across 
+        all evaluation scenarios. Built complete Python automation pipeline.
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">JAN - MAY 2025</div>
+      <div class="timeline-title">Network Security Researcher</div>
+      <div class="timeline-org">TAMU-CC</div>
+      <div class="timeline-desc">
+        Developed intelligent self-healing network framework using heartbeat-based 
+        failure detection and Dijkstra rerouting. Rebuilt independently in Python 
+        with Scapy, Nmap, and socket programming.
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">AUG 2023 - MAY 2024</div>
+      <div class="timeline-title">Teaching Assistant</div>
+      <div class="timeline-org">TAMU-CC · MACHINE LEARNING, DATA MINING, WEB TECHNOLOGIES</div>
+      <div class="timeline-desc">
+        Supported graduate level courses in ML and data mining, demonstrating 
+        ability to communicate complex technical concepts clearly to diverse audiences.
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">JUL 2020 - MAY 2024</div>
+      <div class="timeline-title">B.Tech Computer Science and Engineering</div>
+      <div class="timeline-org">VIGNAN'S FOUNDATION FOR SCIENCE, TECHNOLOGY AND RESEARCH</div>
+      <div class="timeline-desc">
+        Academic Merit Scholarship recipient. EPAM Bug Tracking Challenge 4th Place - 
+        AP and Telangana State Level. Secretary of Discipline Committee.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GOALS AND CAREER PATH -->
+<section id="goals" class="goals-section">
+  <div class="section-label">Goals</div>
+  <div class="section-title reveal">Where I'm Headed</div>
+  <p class="goals-intro reveal">
+    I have a clear direction - <strong>AI security</strong>, whether in research or industry. 
+    Every project I've built, every certification I've earned, and every lab I've completed 
+    has been deliberate preparation toward that goal. Right now I am laying the operational 
+    foundation. Long term, I want to be at the forefront of <strong>securing AI systems</strong> - 
+    the most underpopulated and fastest-growing specialty in cybersecurity today.
+  </p>
+
+  <div class="goals-grid">
+
+    <div class="goal-card reveal">
+      <div class="goal-type">// Short Term Goal · 2026</div>
+      <div class="goal-title">SOC Analyst or Security Engineer Role</div>
+      <p class="goal-desc">
+        I am actively seeking a Tier 1 SOC Analyst, Junior Security Analyst, or 
+        Security Engineer role at a technology company, MSSP, or financial institution 
+        across the US. Available to start July 9, 2026 on OPT. Open to any location, 
+        any format - on-site, hybrid, or remote.
+      </p>
+      <div class="goal-targets">
+        <div class="goal-target">SOC Analyst Tier 1 at an MSSP or tech company</div>
+        <div class="goal-target">Junior Security Analyst at a financial institution</div>
+        <div class="goal-target">Security Engineer Intern with pathway to full-time</div>
+        <div class="goal-target">IBM, Microsoft, Google, Palo Alto, Secureworks, Optiv</div>
+        <div class="goal-target">Start date: July 9, 2026 · OPT authorized · All 50 states</div>
+      </div>
+    </div>
+
+    <div class="goal-card long-term reveal">
+      <div class="goal-type">// Long Term Goal · 2028-2030</div>
+      <div class="goal-title">AI Security Engineer or Researcher</div>
+      <p class="goal-desc">
+        My long term goal is to work in AI security - either as an AI Security Engineer 
+        in industry or as a researcher - specializing in securing LLMs, RAG pipelines, 
+        agentic frameworks, and adversarial AI threats. My RetrievAI project already 
+        positions me at this intersection. I want to build on that foundation at 
+        companies pushing the boundaries of what secure AI looks like.
+      </p>
+      <div class="goal-targets">
+        <div class="goal-target">AI Security Engineer at IBM Research, Google, or Microsoft</div>
+        <div class="goal-target">Threat Detection Engineer building ML-driven detection systems</div>
+        <div class="goal-target">Security Researcher publishing on LLM and agentic AI threats</div>
+        <div class="goal-target">Speaking at DEF CON, Black Hat, or IEEE security conferences</div>
+        <div class="goal-target">Contributing to open source AI security frameworks</div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- HOME LABS -->
+<section id="labs">
+  <div class="section-label">Home Labs</div>
+  <div class="section-title reveal">Hands-On Practice</div>
+  <p class="goals-intro reveal">
+    Beyond coursework and certifications, I actively build and practice in home lab environments.
+    Every lab below was completed hands-on using real tools, real datasets, and real attack scenarios --
+    not simulations or guided walkthroughs.
+  </p>
+
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-tag">Network Security</div>
+      <div class="project-title">Packet Sniffing and ARP Spoofing Lab</div>
+      <p class="project-desc">
+        Performed live packet capture and analysis using Wireshark on a controlled network environment.
+        Implemented ARP spoofing and man-in-the-middle attack simulations to understand attacker
+        TTPs and analyze the resulting network traffic patterns for detection purposes.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">Live Traffic Capture</span>
+        <span class="metric">MITM Simulation</span>
+        <span class="metric green">TTP Analysis</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Wireshark</span>
+        <span class="tech-pill">Kali Linux</span>
+        <span class="tech-pill">ARP Spoofing</span>
+        <span class="tech-pill">Ettercap</span>
+        <span class="tech-pill">Scapy</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-tag">Digital Forensics</div>
+      <div class="project-title">Computer Forensics Investigation Lab</div>
+      <p class="project-desc">
+        Conducted digital forensics investigations in a Kali Linux environment covering
+        disk imaging, deleted file recovery, log analysis, and evidence preservation
+        following forensic investigation methodology and chain of custody principles.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">Disk Imaging</span>
+        <span class="metric">File Recovery</span>
+        <span class="metric green">Evidence Preservation</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Kali Linux</span>
+        <span class="tech-pill">Autopsy</span>
+        <span class="tech-pill">FTK Imager</span>
+        <span class="tech-pill">Log Analysis</span>
+        <span class="tech-pill">Chain of Custody</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-tag">Malware Traffic Analysis</div>
+      <div class="project-title">Real-World Malware PCAP Analysis</div>
+      <p class="project-desc">
+        Analyzed real malware traffic PCAP files from malware-traffic-analysis.net using Wireshark.
+        Identified C2 communication patterns, suspicious DNS queries, attacker infrastructure,
+        and malware families -- cross-referencing findings against VirusTotal threat intelligence.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">C2 Traffic Identified</span>
+        <span class="metric">IOC Extraction</span>
+        <span class="metric green">Threat Intel Correlation</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Wireshark</span>
+        <span class="tech-pill">VirusTotal</span>
+        <span class="tech-pill">PCAP Analysis</span>
+        <span class="tech-pill">IOC Extraction</span>
+        <span class="tech-pill">MITRE ATT&CK</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-tag">Network Scanning</div>
+      <div class="project-title">Nmap Network Reconnaissance Lab</div>
+      <p class="project-desc">
+        Performed comprehensive network reconnaissance using Nmap across home lab environment.
+        Practiced service detection, OS fingerprinting, vulnerability script scanning,
+        and documented all open ports and services with associated risk findings.
+      </p>
+      <div class="project-metrics">
+        <span class="metric">Service Enumeration</span>
+        <span class="metric green">Vulnerability Scanning</span>
+        <span class="metric">Risk Documentation</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Nmap</span>
+        <span class="tech-pill">Kali Linux</span>
+        <span class="tech-pill">NSE Scripts</span>
+        <span class="tech-pill">OS Fingerprinting</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-tag">SOC Simulation</div>
+      <div class="project-title">LetsDefend SOC Analyst Simulation</div>
+      <p class="project-desc">
+        Completed real SOC analyst investigations on LetsDefend platform -- triaging phishing alerts,
+        malware detections, and network anomaly alerts. Performed IOC analysis using VirusTotal
+        and AbuseIPDB, determined true vs false positives, and wrote formal incident reports.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">Alert Triage</span>
+        <span class="metric">IOC Analysis</span>
+        <span class="metric green">Incident Reports</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">LetsDefend</span>
+        <span class="tech-pill">VirusTotal</span>
+        <span class="tech-pill">AbuseIPDB</span>
+        <span class="tech-pill">SIEM</span>
+        <span class="tech-pill">Incident Response</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-tag">CTF and Challenges</div>
+      <div class="project-title">CyberDefenders and PicoCTF Labs</div>
+      <p class="project-desc">
+        Actively solving blue team CTF challenges on CyberDefenders and PicoCTF covering
+        network forensics, log analysis, malware investigation, cryptography, and web security.
+        Each completed challenge builds practical investigative skills directly applicable
+        to SOC analyst work.
+      </p>
+      <div class="project-metrics">
+        <span class="metric green">Network Forensics</span>
+        <span class="metric">Malware Analysis</span>
+        <span class="metric green">Blue Team Focus</span>
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">CyberDefenders</span>
+        <span class="tech-pill">PicoCTF</span>
+        <span class="tech-pill">Blue Team Labs</span>
+        <span class="tech-pill">Wireshark</span>
+        <span class="tech-pill">Log Analysis</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<section id="contact" class="contact-section">
+  <div class="contact-grid">
+    <div class="contact-text reveal">
+      <div class="section-label">Contact</div>
+      <h2>Let's Work<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Together</span></h2>
+      <p>
+        I'm actively seeking SOC Analyst, Junior Security Analyst, and Security Engineer 
+        roles across the US. Available to start July 9, 2026 on OPT. Open to on-site, 
+        hybrid, or remote positions anywhere in the US.
+      </p>
+      <span class="opt-badge">
+        <span style="background:var(--accent3);width:6px;height:6px;border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
+        Actively Seeking Opportunities · OPT July 2026
+      </span>
+    </div>
+    <div class="contact-links reveal">
+      <a href="mailto:lparuchuri@islander.tamucc.edu" class="contact-link">
+        <div class="contact-link-icon">@</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-value">lparuchuri@islander.tamucc.edu</div>
+        </div>
+        <div class="contact-link-arrow">→</div>
+      </a>
+      <a href="https://linkedin.com/in/likhya-paruchuri" target="_blank" class="contact-link">
+        <div class="contact-link-icon">in</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">LinkedIn</div>
+          <div class="contact-link-value">linkedin.com/in/likhya-paruchuri</div>
+        </div>
+        <div class="contact-link-arrow">→</div>
+      </a>
+      <a href="https://github.com/LikhyaParuchuri" target="_blank" class="contact-link">
+        <div class="contact-link-icon">{}</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">GitHub</div>
+          <div class="contact-link-value">github.com/LikhyaParuchuri</div>
+        </div>
+        <div class="contact-link-arrow">→</div>
+      </a>
+      <a href="tel:4404060887" class="contact-link">
+        <div class="contact-link-icon">#</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">Phone</div>
+          <div class="contact-link-value">(440) 406-0887</div>
+        </div>
+        <div class="contact-link-arrow">→</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-text">© 2026 LIKHYA PARUCHURI · AI SECURITY RESEARCHER</div>
+  <div class="footer-text">BUILT FOR OPPORTUNITY · OPT JULY 2026</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      if (window.scrollY >= section.offsetTop - 100) {
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === `#${current}` 
+        ? 'var(--accent)' 
+        : 'var(--muted)';
+    });
+  });
+</script>
+</body>
+</html>
